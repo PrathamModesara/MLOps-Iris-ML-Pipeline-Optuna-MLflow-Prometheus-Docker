@@ -1,0 +1,9 @@
+flask
+scikit-learn
+pandas
+numpy
+mlflow
+optuna
+prometheus-client
+joblib
+gunicorn

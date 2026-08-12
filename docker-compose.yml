@@ -1,0 +1,57 @@
+services:
+
+  # =====================================================
+  # MLFLOW
+  # =====================================================
+
+  mlflow:
+    image: python:3.13-slim
+
+    working_dir: /mlflow
+
+    volumes:
+      - ./mlruns:/mlflow/mlruns
+
+    ports:
+      - "5000:5000"
+
+    command: >
+      sh -c "
+      pip install mlflow &&
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri sqlite:////mlflow/mlruns/mlflow.db
+      --default-artifact-root /mlflow/mlruns
+      "
+
+
+  # =====================================================
+  # FLASK ML API
+  # =====================================================
+
+  iris-api:
+    build: .
+
+    ports:
+      - "8000:8000"
+
+    depends_on:
+      - mlflow
+
+
+  # =====================================================
+  # PROMETHEUS
+  # =====================================================
+
+  prometheus:
+    image: prom/prometheus:latest
+
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+
+    ports:
+      - "9090:9090"
+
+    depends_on:
+      - iris-api
